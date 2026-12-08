@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>English Weather Forecast for Kids</title>
+    <style>
+        /* Base styles & typography */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 50%, #fce4ec 100%);
+            --primary-color: #0284c7;
+            --primary-hover: #0369a1;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --radius-lg: 1.5rem;
+            --radius-md: 1rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        header {
+            max-width: 600px;
+            margin: 0 auto 1.5rem auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            color: #0369a1;
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        /* 2x2 Selector Table Matrix */
+        .mode-matrix {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius-lg);
+            padding: 0.75rem;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #ffffff;
+            display: grid;
+            grid-template-columns: auto 1fr 1fr;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .matrix-header {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #0284c7;
+            background: #e0f2fe;
+            padding: 0.35rem 0.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+
+        .matrix-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748b;
+            text-align: right;
+            padding-right: 0.25rem;
+            text-transform: uppercase;
+        }
+
+        .mode-btn {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            color: #334155;
+            padding: 0.6rem 0.4rem;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .mode-btn:hover {
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+
+        .mode-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Weather Cards Grid Layouts */
+        .grid-1-col {
+            display: grid;
+            grid-template-columns: 1fr;
+            max-width: 450px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .grid-3-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .grid-7-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.85rem;
+        }
+
+        .week-detailed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Weather Card Styling */
+        .weather-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            border: 3px solid #ffffff;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .card-header-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.4rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            width: 100%;
+        }
+
+        .sentence-intro {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Interactive Symbol Button */
+        .symbol-btn {
+            background: #f1f5f9;
+            border: 3px dashed #cbd5e1;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        .symbol-btn:active {
+            transform: scale(0.96);
+        }
+
+        .symbol-icon {
+            font-size: 4rem;
+            line-height: 1;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .symbol-btn:hover .symbol-icon {
+            transform: scale(1.1);
+        }
+
+        /* Word Reveal Pill */
+        .word-badge {
+            margin-top: 0.6rem;
+            background: #0284c7;
+            color: #ffffff;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            gap: 0.4rem;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .word-badge.visible {
+            display: inline-flex;
+        }
+
+        /* Week Detailed Day Row */
+        .day-container {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            border: 3px solid #ffffff;
+            box-shadow: var(--shadow-md);
+        }
+
+        .day-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #0369a1;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 2px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .periods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .period-box {
+            background: #ffffff;
+            border: 2px solid #f1f5f9;
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .period-info {
+            text-align: left;
+        }
+
+        .period-name {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0284c7;
+            background: #e0f2fe;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.4rem;
+            display: inline-block;
+            margin-bottom: 0.25rem;
+        }
+
+        .period-sentence {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .small-symbol-btn {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 0.75rem;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            shrink: 0;
+            touch-action: manipulation;
+        }
+
+        .small-symbol-btn .symbol-icon {
+            font-size: 2.2rem;
+        }
+
+        .small-word-badge {
+            position: absolute;
+            inset: 0;
+            background: #0284c7;
+            color: #ffffff;
+            border-radius: 0.6rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0.2rem;
+        }
+
+        .small-word-badge.visible {
+            display: flex;
+        }
+
+        /* Footer & Regenerate Button */
+        footer {
+            max-width: 500px;
+            margin: 1.5rem auto 0.5rem auto;
+            width: 100%;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 800;
+            padding: 0.9rem 2rem;
+            border: 3px solid #ffffff;
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(16, 185, 129, 0.4);
+        }
+
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Wiggle Animation */
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-8deg) scale(1.05); }
+            50% { transform: rotate(8deg) scale(1.05); }
+        }
+
+        .wiggle {
+            animation: wiggle 0.4s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.6); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Weather Forecast</h1>
+        <!-- 2x2 Matrix Mode Switcher -->
+        <nav class="mode-matrix" aria-label="Forecast Mode Switcher">
+            <div></div>
+            <div class="matrix-header">Simple</div>
+            <div class="matrix-header">Detailed</div>
+
+            <div class="matrix-label">Day</div>
+            <button onclick="switchMode('daySimple')" id="btn-daySimple" class="mode-btn">1 Day</button>
+            <button onclick="switchMode('dayDetailed')" id="btn-dayDetailed" class="mode-btn">1 Day</button>
+
+            <div class="matrix-label">Week</div>
+            <button onclick="switchMode('weekSimple')" id="btn-weekSimple" class="mode-btn">1 Week</button>
+            <button onclick="switchMode('weekDetailed')" id="btn-weekDetailed" class="mode-btn">1 Week</button>
+        </nav>
+    </header>
+
+    <main id="forecast-container">
+        <!-- Content injected dynamically -->
+    </main>
+
+    <footer>
+        <button onclick="generateReport()" class="refresh-btn">
+            🔄 New Weather Report
+        </button>
+    </footer>
+
+    <script>
+        // Weather Data with SVG/Unicode Symbols
+        const WEATHER_TYPES = [
+            { name: 'sunny', icon: '☀️' },
+            { name: 'cloudy', icon: '⛅' },
+            { name: 'windy', icon: '🌬️' },
+            { name: 'rainy', icon: '🌧️' },
+            { name: 'stormy', icon: '🌩️' },
+            { name: 'snowy', icon: '❄️' },
+            { name: 'foggy', icon: '🌫️' }
+        ];
+
+        const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        let currentMode = 'dayDetailed'; // Default active mode
+
+        function getRandomWeather() {
+            return WEATHER_TYPES[Math.floor(Math.random() * WEATHER_TYPES.length)];
+        }
+
+        function switchMode(newMode) {
+            currentMode = newMode;
+            updateTabButtons();
+            generateReport();
+        }
+
+        function updateTabButtons() {
+            ['daySimple', 'dayDetailed', 'weekSimple', 'weekDetailed'].forEach(mode => {
+                const btn = document.getElementById(`btn-${mode}`);
+                if (btn) {
+                    if (mode === currentMode) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        function generateReport() {
+            const container = document.getElementById('forecast-container');
+            if (!container) return;
+
+            if (currentMode === 'daySimple') {
+                renderDaySimple(container);
+            } else if (currentMode === 'dayDetailed') {
+                renderDayDetailed(container);
+            } else if (currentMode === 'weekSimple') {
+                renderWeekSimple(container);
+            } else if (currentMode === 'weekDetailed') {
+                renderWeekDetailed(container);
+            }
+        }
+
+        // Mode 1: 1 Day Simple
+        function renderDaySimple(container) {
+            const weather = getRandomWeather();
+            const id = 'day-simple';
+
+            container.innerHTML = `
+                <div class="grid-1-col">
+                    <article class="weather-card">
+                        <div class="card-header-badge">Today</div>
+                        <p class="sentence-intro">Today, it is...</p>
+                        <button onclick="onSymbolClick('${id}', '${weather.name}')" class="symbol-btn">
+                            <span id="icon-${id}" class="symbol-icon">${weather.icon}</span>
+                            <span id="word-${id}" class="word-badge">
+                                ${weather.name} 🔊
+                            </span>
+                        </button>
+                    </article>
+                </div>
+            `;
+        }
+
+        // Mode 2: 1 Day Detailed
+        function renderDayDetailed(container) {
+            const periods = [
+                { id: 'morning', title: 'Morning', sentence: 'In the morning, it is...' },
+                { id: 'afternoon', title: 'Afternoon', sentence: 'In the afternoon, it is...' },
+                { id: 'evening', title: 'Evening', sentence: 'In the evening, it is...' }
+            ];
+
+            let html = `<div class="grid-3-col">`;
+            periods.forEach(p => {
+                const weather = getRandomWeather();
+                html += `
+                    <article class="weather-card">
+                        <div class="card-header-badge">${p.title}</div>
+                        <p class="sentence-intro">${p.sentence}</p>
+                        <button onclick="onSymbolClick('${p.id}', '${weather.name}')" class="symbol-btn">
+                            <span id="icon-${p.id}" class="symbol-icon">${weather.icon}</span>
+                            <span id="word-${p.id}" class="word-badge">
+                                ${weather.name} 🔊
+                            </span>
+                        </button>
+                    </article>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // Mode 3: 1 Week Simple
+        function renderWeekSimple(container) {
+            let html = `<div class="grid-7-col">`;
+            DAYS_OF_WEEK.forEach((day, index) => {
+                const weather = getRandomWeather();
+                const id = `week-simple-${index}`;
+                html += `
+                    <article class="weather-card" style="padding: 0.85rem;">
+                        <div class="card-header-badge" style="font-size: 1rem; padding: 0.25rem 0.5rem;">${day}</div>
+                        <p class="sentence-intro" style="font-size: 0.9rem; margin-bottom: 0.5rem;">On ${day}, it is...</p>
+                        <button onclick="onSymbolClick('${id}', '${weather.name}')" class="symbol-btn" style="min-height: 110px; padding: 0.5rem;">
+                            <span id="icon-${id}" class="symbol-icon" style="font-size: 3rem;">${weather.icon}</span>
+                            <span id="word-${id}" class="word-badge" style="font-size: 0.95rem; padding: 0.25rem 0.6rem;">
+                                ${weather.name}
+                            </span>
+                        </button>
+                    </article>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // Mode 4: 1 Week Detailed
+        function renderWeekDetailed(container) {
+            let html = `<div class="week-detailed-list">`;
+            DAYS_OF_WEEK.forEach((day, dIdx) => {
+                html += `
+                    <div class="day-container">
+                        <div class="day-title">${day}</div>
+                        <div class="periods-grid">
+                `;
+                
+                const periods = [
+                    { name: 'Morning', sentence: 'In the morning, it is...' },
+                    { name: 'Afternoon', sentence: 'In the afternoon, it is...' },
+                    { name: 'Evening', sentence: 'In the evening, it is...' }
+                ];
+
+                periods.forEach((p, pIdx) => {
+                    const weather = getRandomWeather();
+                    const id = `week-det-${dIdx}-${pIdx}`;
+                    html += `
+                        <div class="period-box">
+                            <div class="period-info">
+                                <span class="period-name">${p.name}</span>
+                                <div class="period-sentence">${p.sentence}</div>
+                            </div>
+                            <button onclick="onSymbolClick('${id}', '${weather.name}')" class="small-symbol-btn">
+                                <span id="icon-${id}" class="symbol-icon">${weather.icon}</span>
+                                <span id="word-${id}" class="small-word-badge">${weather.name}</span>
+                            </button>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // Click Handler & Speech Synthesis
+        function onSymbolClick(id, weatherWord) {
+            const wordEl = document.getElementById(`word-${id}`);
+            const iconEl = document.getElementById(`icon-${id}`);
+
+            if (wordEl) {
+                wordEl.classList.add('visible');
+            }
+
+            if (iconEl) {
+                iconEl.classList.remove('wiggle');
+                // Trigger reflow to restart animation
+                void iconEl.offsetWidth;
+                iconEl.classList.add('wiggle');
+            }
+
+            speakWord(weatherWord);
+        }
+
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Cancel active speech
+
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // Slightly slower speed for language learners
+                utterance.pitch = 1.1;
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Automatic Init on Page Load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTabButtons();
+            generateReport();
+        });
+
+        // Backup init if DOMContentLoaded already fired
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            updateTabButtons();
+            generateReport();
+        }
+    </script>
+</body>
+</html>
